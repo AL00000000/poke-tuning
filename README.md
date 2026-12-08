@@ -23,7 +23,7 @@
 python build_data.py
 ```
 
-`data/threats.json` を作り直す。使用率取得アプリが毎朝07:30に取得したあとに実行する。
+`data/threats.json` を作り直す。毎週月曜07:50に Windows タスクスケジューラ（`\StockAutomation\poke-tuning-weekly`、`C:/Users/yt/automation/run_task.py`）が自動で実行してプッシュする。急ぎのときは手で実行してよい。
 
 ## コマンド版（Claude が調整を頼まれたときに使う）
 
