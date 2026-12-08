@@ -72,6 +72,11 @@ RECOIL = {"すてみタックル", "フレアドライブ", "ブレイブバー�
           "ボルテッカー", "ウェーブタックル"}
 
 
+
+# 攻撃側として使う姿（本人の指摘・2026-12-08「シールドフォルムで攻撃することはなく、ブレードフォルムでしか攻撃しない」）
+# バトルスイッチ：攻撃技を出すとブレードフォルムになってから殴る
+ATTACK_FORM = {"0681-00": "0681-01"}   # ギルガルド（シールド）→ ギルガルド（ブレード）
+
 def load(p: Path):
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -182,6 +187,9 @@ def main() -> int:
 
         for v in variants:
             form = v["form"]
+            # 攻撃するときだけ姿が変わる種は、攻撃側の数値をその姿にする（ギルガルドはブレードフォルムでしか殴らない）
+            if form["key"] in ATTACK_FORM:
+                form = next(s2 for s2 in species if s2["key"] == ATTACK_FORM[form["key"]])
             entry = {
                 "id": form["key"], "baseKey": key, "name": form["name_ja"],
                 "rank": rank, "tier": tier, "tierWeight": weight,
@@ -197,7 +205,7 @@ def main() -> int:
             }
             attackers.append(entry)
 
-    # 防御側として選べるのは図鑑の全種（メガ含む）。使用率データにある種は第1特性を採用率順に。
+    # 防御側として選べるのは図鑑の全種（ギルガルドは受けるときシールドフォルムのまま）（メガ含む）。使用率データにある種は第1特性を採用率順に。
     defenders = []
     for s in species:
         uf = USAGE / f"{s['key']}_s{season}_r{rule}.json"

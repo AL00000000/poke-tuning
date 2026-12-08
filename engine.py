@@ -266,6 +266,9 @@ def damage(att: dict, mv: dict, pat: Pattern, de: Defender, h=None, b=None, d=No
 
     # 威力補正
     contact = mv.get("contact")
+    # グラスメイカー：自分で張ったグラスフィールドでくさ技1.3倍（受ける側が地面にいるかは見ない・ふゆう等も1.3倍のまま）
+    if ability == "グラスメイカー" and mtype == "Grass":
+        bp_mods.append(5325)
     if ability == "かたいツメ" and contact:
         bp_mods.append(5325)
     if ability == "テクニシャン" and power <= 60:

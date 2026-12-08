@@ -150,6 +150,8 @@ const E = (() => {
     if (eff === 0) return { eff: 0, hits: [], type: mtype };
 
     const contact = mv.contact, flag = mv.flag;
+    // グラスメイカー：自分で張ったグラスフィールドでくさ技1.3倍（engine.py と同じ）
+    if (ability === 'グラスメイカー' && mtype === 'Grass') bpMods.push(5325);
     if (ability === 'かたいツメ' && contact) bpMods.push(5325);
     if (ability === 'テクニシャン' && power <= 60) bpMods.push(6144);
     if (ability === 'きれあじ' && flag === '切る') bpMods.push(6144);
