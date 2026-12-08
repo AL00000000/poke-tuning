@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケモン耐久調整 ― 仮想敵一覧</title>
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<header>
+  <h1>耐久調整 ― 仮想敵一覧</h1>
+  <span class="meta" id="meta">読み込み中…</span>
+  <nav><a href="index.html" class="on">仮想敵から調整</a><a href="manual.html">手動の指数ツール</a></nav>
+</header>
+
+<section class="panel">
+  <div class="form">
+    <label>ポケモン<input id="f-species" list="species-list" placeholder="例: ハッサム"></label>
+    <label>性格<select id="f-nature"></select></label>
+    <label>特性<select id="f-ability"></select></label>
+    <label>持ち物
+      <select id="f-item">
+        <option value="その他">その他（ダメージに関係なし）</option>
+        <option value="なし">持ち物なし</option>
+        <option value="とつげきチョッキ">とつげきチョッキ</option>
+        <option value="しんかのきせき">しんかのきせき</option>
+        <option value="半減実">半減きのみ</option>
+      </select>
+    </label>
+    <label id="berry-wrap" style="display:none">半減する技タイプ<select id="f-berry"></select></label>
+    <label>H pt<span class="ptrow"><input type="range" min="0" max="32" id="r-h"><input type="number" min="0" max="32" id="f-h"></span></label>
+    <label>B pt<span class="ptrow"><input type="range" min="0" max="32" id="r-b"><input type="number" min="0" max="32" id="f-b"></span></label>
+    <label>D pt<span class="ptrow"><input type="range" min="0" max="32" id="r-d"><input type="number" min="0" max="32" id="f-d"></span></label>
+    <label>H/B/Dに使える合計pt<input type="number" min="0" max="66" id="f-budget" title="66 から A・C・S に使う分を引いた数"></label>
+    <label>判定
+      <select id="f-mode">
+        <option value="sure">確定耐え（16乱数すべて）</option>
+        <option value="half">半分以上の乱数で耐える</option>
+      </select>
+    </label>
+  </div>
+  <datalist id="species-list"></datalist>
+  <div style="margin-top:8px" class="statline" id="statline"></div>
+  <div class="cover" id="cover"></div>
+</section>
+
+<div class="tabs">
+  <button data-tab="list" class="on">仮想敵一覧</button>
+  <button data-tab="lines">振るほど耐える一覧（H / B / D）</button>
+  <button data-tab="opt">振り方の候補・調整要求</button>
+  <button data-tab="help">見方</button>
+</div>
+
+<section class="panel" id="tab-list">
+  <div class="filters">
+    <label><input type="checkbox" class="tier" value="3" checked>上位1〜30位</label>
+    <label><input type="checkbox" class="tier" value="2" checked>31〜50位</label>
+    <label><input type="checkbox" class="tier" value="1" checked>51〜100位</label>
+    <label>分類<select id="flt-cat" style="width:auto"><option value="">物理・特殊</option><option value="Physical">物理だけ</option><option value="Special">特殊だけ</option></select></label>
+    <label><input type="checkbox" id="flt-fail">耐えないものがある行だけ</label>
+    <label>名前<input type="text" id="flt-q" placeholder="絞り込み"></label>
+    <span class="note">マスを押すと「調整要求」に入る（黄枠）。名前を押すと全部の技が出る。</span>
+  </div>
+  <div class="tablewrap"><table id="tbl"></table></div>
+</section>
+
+<section class="panel" id="tab-lines" style="display:none">
+  <p class="note" style="margin-bottom:8px">今の振りから<b>その能力だけ</b>を増やしたとき、何pt目で耐えるようになるか（判定は上の設定）。灰色は合計pt（予算）を超えるもの。対象は下の「数えるパターン」。</p>
+  <div class="filters" id="lines-pats"></div>
+  <div class="lines" id="lines"></div>
+</section>
+
+<section class="panel" id="tab-opt" style="display:none">
+  <p class="note">H・B・D の振りを総当たりして、耐えられる仮想敵の重みが大きい順に並べる（同じ重みなら使うptが少ない順→耐久指数が大きい順）。
+    一覧で黄枠にした「調整要求」は必ず満たす振りだけを出す。</p>
+  <div class="filters" id="opt-pats" style="margin-top:8px"></div>
+  <div>調整要求（押すと外れる）:</div>
+  <div class="reqlist" id="reqlist"></div>
+  <div style="display:flex;gap:8px;margin:6px 0 10px"><button class="primary" id="btn-opt">候補を出す</button><button id="btn-clear-req">要求をすべて外す</button></div>
+  <div id="opt-out"></div>
+</section>
+
+<section class="panel" id="tab-help" style="display:none">
+  <div class="note" style="font-size:12px;color:var(--dim)">
+    <p><b>仮想敵</b>: 使用率取得アプリで取った最新シーズン（シングル）の使用率上位100種。重みは 1〜30位=3、31〜50位=2、51〜100位=1。
+      メガストーンを持つ種はメガ形態と通常形態に分け、メガストーンの採用率で重みを按分する（採用率10%未満の形態は省く）。</p>
+    <p><b>技</b>: その種の採用率10%以上の攻撃技。物理型か特殊型かは種族値（A と C の差が15%以上ならその高い方）と、
+      能力ポイントの採用（A32・C32の割合）から決める。各マスはその中で一番痛い技を表示し、「耐える」はその分類の技を<b>どれを撃たれても</b>耐えること。</p>
+    <p><b>パターン</b>: 無振り（0pt・性格補正なし）／特化（32pt・性格補正1.1）／ハチマキ・メガネ（特化×1.5、その種の採用率3%以上のとき）／
+      珠（特化×1.3、採用率3%以上）／剣舞+2・竜舞+1（特化に積み、その技の採用率5%以上のとき）。</p>
+    <p><b>計算</b>: ダメージ式を +2 と丸めも含めてそのまま計算し、16通りの乱数で判定する。火力指数×0.44 と耐久指数を比べる近似は使っていない。
+      攻撃側の特性（てきおうりょく・ちからもち・スキン系・かたいツメ・テクニシャン・ひでり等）、防御側の特性（マルチスケイル・ふゆう・あついしぼう等）、
+      持ち物（チョッキ・きせき・半減実）を入れている。連続技は2〜5回の技を3回（スキルリンクは5回）で数える。急所・壁・天候（ひでり・メガソーラー・あめふらし以外）は入れていない。</p>
+    <p><b>マスの色</b>: 緑=耐える／黄=乱数で落ちる／赤=確定で落ちる。下の小さい字は耐えるのに要る追加pt（Hだけ / B(D)だけ / 両方合わせて最小）。</p>
+  </div>
+</section>
+
+<script src="web/engine.js"></script>
+<script src="web/app.js"></script>
+</body>
+</html>
